@@ -1,0 +1,35 @@
+import numpy as np
+import soundfile as sf
+from scipy.signal import butter, lfilter
+
+# Function to create low pass filter
+def butter_lowpass(cutoff, fs, order=5):
+    nyq = 0.5 * fs
+    normal_cutoff = cutoff / nyq
+    b, a = butter(order, normal_cutoff, btype='low', analog=False)
+    return b, a
+
+# Apply filter to audio
+def lowpass_filter(data, cutoff, fs, order=5):
+    b, a = butter_lowpass(cutoff, fs, order=order)
+    y = lfilter(b, a, data)
+    return y
+
+# Load noisy audio file
+input_file = "noisy_audio.wav"
+data, samplerate = sf.read(input_file)
+
+print("Audio Loaded Successfully")
+
+# Filter parameters
+cutoff_frequency = 4000  # Hz
+
+# Reduce noise
+filtered_audio = lowpass_filter(data, cutoff_frequency, samplerate)
+
+# Save cleaned audio
+output_file = "clean_audio.wav"
+sf.write(output_file, filtered_audio, samplerate)
+
+print("Noise Reduction Completed")
+print("Filtered audio saved as:", output_file)
